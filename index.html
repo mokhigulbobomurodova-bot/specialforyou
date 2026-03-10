@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Для Райа 💖</title>
+
+<link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet"/>
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          playfair:  ['"Playfair Display"','serif'],
+          cormorant: ['"Cormorant Garamond"','serif'],
+        },
+        screens: { xs: '400px' },
+      }
+    }
+  }
+</script>
+
+<style>
+  *,*::before,*::after { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family:'Cormorant Garamond',serif;
+    background:linear-gradient(135deg,#fff0f5 0%,#ffe4ef 55%,#ffd6e7 100%);
+    min-height:100vh;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  h1,h2,h3,h4 { font-family:'Playfair Display',serif; }
+
+  /* Hearts */
+  .falling-heart {
+    position:fixed; top:-70px;
+    pointer-events:none; z-index:9999;
+    animation:fallDown linear infinite;
+    will-change:transform,opacity;
+  }
+  @keyframes fallDown {
+    0%  { transform:translateY(0) rotate(0deg) scale(1); opacity:.9; }
+    100%{ transform:translateY(115vh) rotate(360deg) scale(.45); opacity:0; }
+  }
+
+  /* Intro */
+  #intro {
+    position:fixed; inset:0; z-index:200;
+    background:linear-gradient(160deg,#ff6b9d,#c84b7a,#8b1a4a);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:2rem;
+    cursor:pointer;
+    transition:opacity .8s ease, visibility .8s ease;
+  }
+  #intro.hide { opacity:0; visibility:hidden; pointer-events:none; }
+
+  #intro-word {
+    font-family:'Playfair Display',serif;
+    font-size:clamp(2.2rem,9vw,6rem);
+    color:#fff; text-align:center; padding:0 1.5rem;
+    text-shadow:0 4px 30px rgba(0,0,0,.25); line-height:1.2;
+    transition:opacity .3s ease, transform .45s cubic-bezier(.34,1.56,.64,1);
+  }
+  #intro-word.fade-out { opacity:0; transform:scale(.8); }
+
+  #tap-hint {
+    color:rgba(255,255,255,.78);
+    font-size:clamp(.85rem,3vw,1.1rem);
+    letter-spacing:.12em;
+    animation:pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100%{ opacity:.5; transform:scale(1); }
+    50%    { opacity:1;  transform:scale(1.06); }
+  }
+
+  #intro-dots { display:flex; gap:.5rem; }
+  .dot {
+    width:8px; height:8px; border-radius:50%;
+    background:rgba(255,255,255,.35);
+    transition:background .3s, transform .3s;
+  }
+  .dot.active { background:#fff; transform:scale(1.35); }
+
+  /* Main */
+  #main-content { opacity:0; transition:opacity 1s ease; }
+  #main-content.visible { opacity:1; }
+
+  /* Word cards */
+  .word-card {
+    display:flex; opacity:0;
+    border-left:4px solid #f472b6;
+    border-radius:1rem;
+    background:#fff;
+    box-shadow:0 4px 20px rgba(200,75,122,.1);
+    margin-bottom:.75rem;
+    transition:opacity .6s ease, transform .6s cubic-bezier(.34,1.56,.64,1);
+    transform:translateX(-30px);
+  }
+  .word-card.revealed { opacity:1; transform:translateX(0); }
+
+  /* Photos section */
+  #photos-section {
+    opacity:0; visibility:hidden;
+    transition:opacity 1s ease, visibility 1s ease;
+  }
+  #photos-section.visible { opacity:1; visibility:visible; }
+
+  /* Photo card — always 2 per row */
+  .photo-card {
+    border-radius:1.25rem;
+    overflow:hidden;
+    background:#fff;
+    box-shadow:0 6px 24px rgba(200,75,122,.12);
+    cursor:pointer;
+    transition:transform .3s ease, box-shadow .3s ease;
+    display:flex; flex-direction:column;
+  }
+  .photo-card:hover {
+    transform:translateY(-5px);
+    box-shadow:0 14px 40px rgba(200,75,122,.2);
+  }
+
+  .photo-card .img-wrap {
+    aspect-ratio:4/3;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .photo-card .img-wrap img {
+    width:100%; height:100%;
+    object-fit:cover; display:block;
+    transition:transform .4s ease;
+  }
+  .photo-card:hover .img-wrap img { transform:scale(1.07); }
+
+  .photo-card .info {
+    padding:.75rem 1rem .9rem;
+    display:flex; flex-direction:column; gap:.3rem;
+  }
+  .photo-card .info .desc {
+    font-family:'Cormorant Garamond',serif;
+    font-size:clamp(.85rem,2.5vw,1rem);
+    color:#3d1c2e;
+    font-style:italic;
+    line-height:1.4;
+  }
+  .photo-card .info .date {
+    font-family:'Cormorant Garamond',serif;
+    font-size:clamp(.72rem,2vw,.85rem);
+    color:#f472b6;
+    letter-spacing:.05em;
+  }
+
+  /* Lightbox */
+  #lightbox {
+    position:fixed; inset:0; z-index:300;
+    background:rgba(20,4,14,.9);
+    display:none; align-items:center; justify-content:center; padding:1rem;
+  }
+  #lightbox.open { display:flex; }
+  #lightbox img {
+    max-width:92vw; max-height:88vh;
+    border-radius:1rem;
+    box-shadow:0 24px 80px rgba(0,0,0,.6);
+    object-fit:contain;
+    animation:popIn .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popIn {
+    from { opacity:0; transform:scale(.8); }
+    to   { opacity:1; transform:scale(1); }
+  }
+  #lb-close {
+    position:absolute; top:1rem; right:1.2rem;
+    font-size:2.2rem; color:#fff; cursor:pointer;
+    background:none; border:none; line-height:1;
+    text-shadow:0 2px 10px rgba(0,0,0,.5);
+  }
+
+  /* Helpers */
+  .gradient-text {
+    background:linear-gradient(135deg,#c84b7a,#ff6b9d,#ffb3d1);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  .div-line { flex:1; height:1px; background:linear-gradient(90deg,transparent,#ff6b9d,transparent); }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(24px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .anim-fade-up { animation:fadeUp .8s ease both; }
+</style>
+</head>
+<body>
+
+<!-- HEARTS -->
+<div id="hearts-container" class="fixed inset-0 pointer-events-none overflow-hidden" style="z-index:9999;"></div>
+
+<!-- INTRO -->
+<div id="intro">
+  <div id="intro-dots"></div>
+  <div id="intro-word">С твоим днем жанм 💖</div>
+  <div id="tap-hint">👆 нажимай) &nbsp;•&nbsp; нажми чтобы продолжить</div>
+</div>
+
+<!-- MAIN -->
+<div id="main-content">
+
+  <!-- HERO -->
+  <section class="text-center px-4 xs:px-6 sm:px-10 pt-16 xs:pt-20 sm:pt-24 pb-6 sm:pb-10">
+    <p class="text-xs xs:text-sm tracking-[.35em] uppercase text-pink-500 mb-3 anim-fade-up" style="animation-delay:.2s;">
+      8 — Mart — 2026
+    </p>
+    <h1 class="gradient-text leading-tight mb-3 anim-fade-up" style="font-size:clamp(2.4rem,8vw,5.5rem); animation-delay:.45s;">
+    C 8 марта<br/>тебя!
+    </h1>
+    <p class="text-pink-600 italic mb-6 anim-fade-up text-base xs:text-lg sm:text-2xl" style="animation-delay:.7s;">
+      Самой красивой девушке🌸
+    </p>
+    <div class="flex items-center justify-center gap-3 max-w-[200px] xs:max-w-xs mx-auto anim-fade-up" style="animation-delay:.95s;">
+      <div class="div-line"></div><span class="text-xl">💗</span><div class="div-line"></div>
+    </div>
+  </section>
+
+  <!-- 5 WORD CARDS -->
+  <section class="w-full max-w-xl xs:max-w-2xl mx-auto px-3 xs:px-4 sm:px-6 py-4 sm:py-6">
+    <p class="text-center text-[10px] xs:text-xs tracking-[.3em] uppercase text-pink-400 mb-5 sm:mb-7 anim-fade-up" style="animation-delay:1s;">
+      Наименованно — для тебя 💌
+    </p>
+
+    <div class="word-card items-center gap-3 xs:gap-4 py-3 xs:py-4 px-4 xs:px-6" id="wc-0">
+      <span class="text-2xl xs:text-3xl flex-shrink-0">🌟</span>
+      <div>
+        <p class="font-semibold font-playfair text-sm xs:text-base sm:text-lg" style="color:#3d1c2e;">Ты мое солнце, дарующее свет в моей жизни</p>
+        <p class="text-[11px] xs:text-xs sm:text-sm italic text-pink-400 mt-1">Каждый день мои мысли только о тебе</p>
+      </div>
+    </div>
+
+    <div class="word-card items-center gap-3 xs:gap-4 py-3 xs:py-4 px-4 xs:px-6" id="wc-1">
+      <span class="text-2xl xs:text-3xl flex-shrink-0">🌺</span>
+      <div>
+        <p class="font-semibold font-playfair text-sm xs:text-base sm:text-lg" style="color:#3d1c2e;">Люблю тебя больше всех насвете</p>
+        <p class="text-[11px] xs:text-xs sm:text-sm italic text-pink-400 mt-1">Не хватает слов, чтобы выразить мою любовь</p>
+      </div>
+    </div>
+
+    <div class="word-card items-center gap-3 xs:gap-4 py-3 xs:py-4 px-4 xs:px-6" id="wc-2">
+      <span class="text-2xl xs:text-3xl flex-shrink-0">🦋</span>
+      <div>
+        <p class="font-semibold font-playfair text-sm xs:text-base sm:text-lg" style="color:#3d1c2e;">Ты как часть меня без которой я не могу не дня</p>
+        <p class="text-[11px] xs:text-xs sm:text-sm italic text-pink-400 mt-1">Без тебя я не представляю свою жизнь</p>
+      </div>
+    </div>
+
+    <div class="word-card items-center gap-3 xs:gap-4 py-3 xs:py-4 px-4 xs:px-6" id="wc-3">
+      <span class="text-2xl xs:text-3xl flex-shrink-0">💎</span>
+      <div>
+        <p class="font-semibold font-playfair text-sm xs:text-base sm:text-lg" style="color:#3d1c2e;">Ты моя бессценная любовь</p>
+        <p class="text-[11px] xs:text-xs sm:text-sm italic text-pink-400 mt-1">Ты для меня — самое ценное, что есть на свете</p>
+      </div>
+    </div>
+
+    <div class="word-card items-center gap-3 xs:gap-4 py-3 xs:py-4 px-4 xs:px-6" id="wc-4">
+      <span class="text-2xl xs:text-3xl flex-shrink-0">🌈</span>
+      <div>
+        <p class="font-semibold font-playfair text-sm xs:text-base sm:text-lg" style="color:#3d1c2e;">Всегда улыбайся, ведь твоя улыбка делает меня ярче</p>
+        <p class="text-[11px] xs:text-xs sm:text-sm italic text-pink-400 mt-1">Твой любимый чебурашкаа — с 8 марьа 🎉</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="flex items-center justify-center gap-3 max-w-[200px] xs:max-w-xs mx-auto my-2 sm:my-4">
+    <div class="div-line"></div><span class="text-xl">📸</span><div class="div-line"></div>
+  </div>
+
+  <!-- ══ 8 PHOTOS — always 2 per row ══
+       src="" → rasm yo'lini yozing  (masalan: rasmlar/1.jpg)
+       desc   → tavsif matni
+       date   → sana (MM.DD.YYYY) -->
+  <section id="photos-section" class="w-full max-w-2xl mx-auto px-3 xs:px-4 sm:px-6 pt-4 pb-10 sm:pb-14">
+
+    <h2 class="text-center text-pink-700 mb-1 text-xl xs:text-2xl sm:text-3xl">
+      Наши воспоминания🤩
+    </h2>
+    <p class="text-center italic text-pink-400 mb-6 sm:mb-8 text-sm xs:text-base">
+      Нажми — чтобы увеличить 🔍
+    </p>
+
+    <!-- Strict 2-column grid -->
+    <div class="grid grid-cols-2 gap-3 sm:gap-4">
+
+      <!-- RASM 1 -->
+      <div class="photo-card" onclick="openLightbox(0)">
+        <div class="img-wrap">
+          <img src="rasmlar/1.jpg" alt="Rasm 1"/>
+        </div>
+        <div class="info">
+          <p class="desc">Bahorning ilk kunlari — birga edi hammasi</p>
+          <p class="date">📅 03.08.2024</p>
+        </div>
+      </div>
+
+      <!-- RASM 2 -->
+      <div class="photo-card" onclick="openLightbox(1)">
+        <div class="img-wrap">
+          <img src="rasmlar/2.jpg" alt="Rasm 2"/>
+        </div>
+        <div class="info">
+          <p class="desc">Sening tabassuming — eng go'zal manzara</p>
+          <p class="date">📅 06.15.2024</p>
+        </div>
+      </div>
+
+      <!-- RASM 3 -->
+      <div class="photo-card" onclick="openLightbox(2)">
+        <div class="img-wrap">
+          <img src="rasmlar/3.jpg" alt="Rasm 3"/>
+        </div>
+        <div class="info">
+          <p class="desc">Oilaviy kechqurun — quvonch to'la lahza</p>
+          <p class="date">📅 08.20.2024</p>
+        </div>
+      </div>
+
+      <!-- RASM 4 -->
+      <div class="photo-card" onclick="openLightbox(3)">
+        <div class="img-wrap">
+          <img src="rasmlar/4.jpg" alt="Rasm 4"/>
+        </div>
+        <div class="info">
+          <p class="desc">Sayohatdagi eng yaxshi kun — yodda qoldi</p>
+          <p class="date">📅 09.05.2024</p>
+        </div>
+      </div>
+
+      <!-- RASM 5 -->
+      <div class="photo-card" onclick="openLightbox(4)">
+        <div class="img-wrap">
+          <img src="rasmlar/5.jpg" alt="Rasm 5"/>
+        </div>
+        <div class="info">
+          <p class="desc">G'alaba kuni — qanchalik maqtangan edim</p>
+          <p class="date">📅 10.12.2024</p>
+        </div>
+      </div>
+
+      <!-- RASM 6 -->
+      <div class="photo-card" onclick="openLightbox(5)">
+        <div class="img-wrap">
+          <img src="rasmlar/6.jpg" alt="Rasm 6"/>
+        </div>
+        <div class="info">
+          <p class="desc">Qish oqshomi — iliqlik ichida o'tgan kun</p>
+          <p class="date">📅 12.01.2024</p>
+        </div>
+      </div>
+
+      <!-- RASM 7 -->
+      <div class="photo-card" onclick="openLightbox(6)">
+        <div class="img-wrap">
+          <img src="rasmlar/7.jpg" alt="Rasm 7"/>
+        </div>
+        <div class="info">
+          <p class="desc">Yangi yil arafasi — kulgu va shodlik bilan</p>
+          <p class="date">📅 01.01.2025</p>
+        </div>
+      </div>
+
+      <!-- RASM 8 -->
+      <div class="photo-card" onclick="openLightbox(7)">
+        <div class="img-wrap">
+          <img src="rasmlar/8.jpg" alt="Rasm 8"/>
+        </div>
+        <div class="info">
+          <p class="desc">Bu kun — seni sevaman, bugun va har doim</p>
+          <p class="date">📅 03.08.2025</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="text-center py-10 xs:py-12 px-4">
+    <p class="font-playfair italic text-pink-700" style="font-size:clamp(1rem,3.5vw,1.7rem);">
+      Senga bo'lgan muhabbatim cheksiz, qizim 💖
+    </p>
+    <p class="text-xl xs:text-2xl mt-2 tracking-widest">🌸 💗 🌸</p>
+  </footer>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <button id="lb-close" onclick="closeLightbox()">✕</button>
+  <img id="lb-img" src="" alt=""/>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
